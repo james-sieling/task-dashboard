@@ -98,7 +98,7 @@ h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
 .col-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; min-height: 20px; }
 .col.collapsed .col-body, .col.collapsed .addbtn, .col.collapsed .addform { display: none; }
 
-.task { border: 1px solid var(--line); border-radius: 9px; padding: var(--pad) 10px; display: flex; gap: 9px; align-items: flex-start; background: var(--card); }
+.task { position: relative; border: 1px solid var(--line); border-radius: 9px; padding: var(--pad) 10px; display: flex; gap: 9px; align-items: flex-start; background: var(--card); }
 .task.project { border-left: 3px solid var(--accent); }
 .task.done { opacity: .55; }
 .task.dragging { opacity: .4; }
@@ -119,10 +119,15 @@ h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
 .pill.rep { background: #e0f2fe; color: #0369a1; }
 .tag { font-size: 11px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border-radius: 20px; padding: 1px 8px; cursor: pointer; }
 html[data-theme="dark"] .pill.overdue { background: #3b1a1a; } html[data-theme="dark"] .pill.soon { background: #3a2e12; } html[data-theme="dark"] .pill.ok { background: #14301f; } html[data-theme="dark"] .pill.rep { background: #10263a; color: #7cc4f0; }
-.task .acts { display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
-.task:hover .acts { opacity: 1; }
+.task .acts { position: absolute; top: 6px; right: 7px; display: flex; gap: 2px; opacity: 0; pointer-events: none; transition: opacity .12s; background: color-mix(in srgb, var(--card) 80%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 1px 3px; box-shadow: var(--shadow); }
+.task:hover .acts { opacity: 1; pointer-events: auto; }
 .iconbtn { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 4px; border-radius: 5px; line-height: 1; }
 .iconbtn:hover { background: var(--soft); color: var(--ink); }
+.task .card-menu { font-size: 16px; padding: 0 5px; }
+.card-menu-pop { position: fixed; z-index: 60; min-width: 150px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding: 4px; }
+.card-menu-pop .cmitem { padding: 7px 10px; border-radius: 6px; font-size: 13px; cursor: pointer; color: var(--ink); white-space: nowrap; }
+.card-menu-pop .cmitem:hover { background: var(--soft); }
+.card-menu-pop .cmitem.danger { color: var(--overdue); }
 .thandle { color: var(--muted); font-size: 12px; cursor: grab; opacity: 0; align-self: center; }
 .task:hover .thandle { opacity: .6; }
 .empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 8px 4px; opacity: .7; }
@@ -266,9 +271,12 @@ footer button { background: none; border: none; color: var(--muted); text-decora
 .notes-wrap .editor { flex: 1; }
 #notesEditor2 { display: none; border-left: 1px solid var(--line); }
 .notes-wrap.split #notesEditor2 { display: block; }
-.subs-head { font-size: 12px; color: var(--muted); cursor: pointer; padding: 3px 2px 5px; user-select: none; }
-.subs-head:hover { color: var(--ink); }
-.subs-toggle { display: inline-block; width: 12px; }
+.subs-head { font-size: 12px; color: var(--muted); padding: 3px 2px 5px; user-select: none; display: flex; align-items: center; gap: 8px; }
+.subs-head .subprog { flex: 0 0 60px; height: 4px; background: var(--soft); border-radius: 3px; overflow: hidden; }
+.subs-head .subprog span { display: block; height: 100%; background: var(--accent); }
+.proj-toggle { cursor: pointer; color: var(--muted); font-size: 11px; margin-right: 5px; user-select: none; }
+.proj-toggle:hover { color: var(--ink); }
+.pill.subcount { background: var(--soft); color: var(--muted); }
 .sub-prio { font-size: 11px; flex: 0 0 auto; }
 .pill.sub-due { padding: 0 6px; font-size: 10.5px; flex: 0 0 auto; }
 .subs .sub { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
@@ -572,7 +580,7 @@ footer .appver { text-decoration: none; opacity: .75; }
 <script>
 (function () {
   "use strict";
-  var CONFIG = {"categories":{"work":{"label":"Work","color":"#0ea5e9","icon":"💼"},"projects":{"label":"Projects","color":"#7c3aed","icon":"🎯"},"home":{"label":"Home","color":"#16a34a","icon":"🏠"},"personal":{"label":"Personal","color":"#f59e0b","icon":"⭐"},"health":{"label":"Health","color":"#ef4444","icon":"❤️"}},"layout":[{"id":"g_work","name":"Work","collapsed":false,"spheres":["work","projects"]},{"id":"g_life","name":"Life","collapsed":false,"spheres":["home","personal","health"]}],"key":"task_dashboard_v1","skey":"task_dashboard_settings_v1","wkey":"task_dashboard_welcomed","pdf":"native","pwa":true,"appVersion":"v4.3","exportName":"dashboard-backup"};
+  var CONFIG = {"categories":{"work":{"label":"Work","color":"#0ea5e9","icon":"💼"},"projects":{"label":"Projects","color":"#7c3aed","icon":"🎯"},"home":{"label":"Home","color":"#16a34a","icon":"🏠"},"personal":{"label":"Personal","color":"#f59e0b","icon":"⭐"},"health":{"label":"Health","color":"#ef4444","icon":"❤️"}},"layout":[{"id":"g_work","name":"Work","collapsed":false,"spheres":["work","projects"]},{"id":"g_life","name":"Life","collapsed":false,"spheres":["home","personal","health"]}],"key":"task_dashboard_v1","skey":"task_dashboard_settings_v1","wkey":"task_dashboard_welcomed","pdf":"native","pwa":true,"appVersion":"v4.4","exportName":"dashboard-backup"};
 var DEFAULT_CATEGORIES = CONFIG.categories;
   var DEFAULT_LAYOUT = CONFIG.layout;
   var DEFAULT_THEME = { mode: "light", density: "comfortable", accent: "#7c3aed", font: "system" };
@@ -833,35 +841,58 @@ var DEFAULT_CATEGORIES = CONFIG.categories;
     cb.onchange=function(){ completeTask(t,cb.checked); render(); };
 
     var body=document.createElement("div"); body.className="body";
+    var collapsed = t.project ? projCollapsed(t) : false;
     var titleEl=document.createElement("div"); titleEl.className="title";
+    if(t.project){ var chev=document.createElement("span"); chev.className="proj-toggle"; chev.textContent=collapsed?"▸":"▾"; chev.title=collapsed?"Expand":"Collapse";
+      chev.onclick=function(ev){ ev.stopPropagation(); toggleProjCollapse(t); }; titleEl.appendChild(chev); }
     if(t.priority){ var pf=document.createElement("span"); pf.className="prio"; pf.style.color=PRIOS[t.priority].color; pf.textContent=PRIOS[t.priority].flag+" "; titleEl.appendChild(pf); }
     titleEl.appendChild(document.createTextNode(t.title));
-    if(t.project){ titleEl.title="Open project page"; titleEl.onclick=function(){ openProject(t.id); }; }
+    titleEl.title="Click to rename"; titleEl.style.cursor="text";
+    titleEl.onclick=function(ev){ ev.stopPropagation(); inlineEdit(titleEl, t.title, function(v){ t.title=v; saveTasks(); }, render); };
     body.appendChild(titleEl);
     if(t.notes){ var nt=document.createElement("div"); nt.className="notes"; nt.textContent=t.notes; body.appendChild(nt); }
 
     var meta=document.createElement("div"); meta.className="meta";
-    if(t.project){ var op=document.createElement("span"); op.className="pill open"; op.textContent="Open ↗"; op.onclick=function(){ openProject(t.id); }; meta.appendChild(op); }
     if(t.due){ var dp=document.createElement("span"); dp.className="pill "+dueClass(t.due,t.done); dp.textContent=dueLabel(t.due,t.done); meta.appendChild(dp); }
     else if(!t.done){ var np=document.createElement("span"); np.className="pill"; np.textContent="No date"; meta.appendChild(np); }
     if(hasRepeat(t)){ var rp=document.createElement("span"); rp.className="pill rep"; rp.textContent="🔁 "+repeatLabel(t.repeat); meta.appendChild(rp); }
+    if(t.project && collapsed && t.subtasks && t.subtasks.length){ var sc=document.createElement("span"); sc.className="pill subcount";
+      sc.textContent="✓ "+t.subtasks.filter(function(s){return s.done;}).length+"/"+t.subtasks.length; meta.appendChild(sc); }
     (t.tags||[]).forEach(function(g){ var tg=document.createElement("span"); tg.className="tag"; tg.textContent="#"+g;
       tg.onclick=function(){ if(activeTags.indexOf(g)<0){ activeTags.push(g); render(); } }; meta.appendChild(tg); });
     if(meta.children.length) body.appendChild(meta);
 
-    if(t.project){ body.appendChild(renderProgress(t)); body.appendChild(renderSubs(t)); body.appendChild(renderFilesCard(t)); }
+    if(t.project && !collapsed){ body.appendChild(renderSubs(t)); }
 
     var acts=document.createElement("div"); acts.className="acts";
-    var pen=document.createElement("button"); pen.className="iconbtn"; pen.textContent="✎"; pen.title="Rename"; pen.onclick=function(){ inlineEdit(titleEl, t.title, function(v){ t.title=v; saveTasks(); }, render); };
-    var edit=document.createElement("button"); edit.className="iconbtn"; edit.textContent="Edit"; edit.onclick=function(){ startEdit(el,t); };
-    var arch=document.createElement("button"); arch.className="iconbtn"; arch.textContent="🗄"; arch.title="Archive"; arch.onclick=function(){ t.archived=true; saveTasks(); render(); };
-    var del=document.createElement("button"); del.className="iconbtn"; del.textContent="✕"; del.title="Delete";
-    del.onclick=function(){ if(t.project&&!confirm("Delete this project and its subtasks/files/notes?")) return;
-      tasks=tasks.filter(function(x){return x.id!==t.id;}); saveTasks(); render(); };
-    acts.appendChild(pen); acts.appendChild(edit); acts.appendChild(arch); acts.appendChild(del);
+    var menuBtn=document.createElement("button"); menuBtn.className="iconbtn card-menu"; menuBtn.textContent="⋯"; menuBtn.title="Options";
+    menuBtn.onclick=function(ev){ ev.stopPropagation(); openCardMenu(menuBtn, el, t); };
+    acts.appendChild(menuBtn);
+
+    if(t.project){ el.classList.add("clickable"); el.addEventListener("click",function(ev){
+      if(ev.target.closest(".title,.notes,.subs,.acts,.proj-toggle,.tag,.pill,input,button,textarea,select,a,[contenteditable]")) return;
+      openProject(t.id); }); }
 
     el.appendChild(cb); el.appendChild(body); el.appendChild(acts);
     return el;
+  }
+  function projCollapsed(t){ return (t.cardCollapsed!=null) ? !!t.cardCollapsed : true; }
+  function toggleProjCollapse(t){ t.cardCollapsed = !projCollapsed(t); saveTasks(); render(); }
+  function closeCardMenu(){ var p=document.getElementById("cardMenuPop"); if(p) p.remove(); document.removeEventListener("mousedown",closeCardMenuOnce,true); }
+  function closeCardMenuOnce(e){ if(e.target.closest("#cardMenuPop")) return; closeCardMenu(); }
+  function openCardMenu(anchor, el, t){ closeCardMenu();
+    var pop=document.createElement("div"); pop.className="card-menu-pop"; pop.id="cardMenuPop";
+    function item(txt, danger, fn){ var it=document.createElement("div"); it.className="cmitem"+(danger?" danger":""); it.textContent=txt;
+      it.onclick=function(ev){ ev.stopPropagation(); closeCardMenu(); fn(); }; pop.appendChild(it); }
+    item("✎ Edit", false, function(){ startEdit(el,t); });
+    item("🗄 Archive", false, function(){ t.archived=true; saveTasks(); render(); });
+    item("✕ Delete", true, function(){ if(t.project&&!confirm("Delete this project and its subtasks/files/notes?")) return; tasks=tasks.filter(function(x){return x.id!==t.id;}); saveTasks(); render(); });
+    document.body.appendChild(pop);
+    var r=anchor.getBoundingClientRect(), w=pop.offsetWidth||160;
+    var left=Math.max(8, Math.min(r.right-w, window.innerWidth-w-8));
+    var top=r.bottom+4; if(top+pop.offsetHeight > window.innerHeight-8) top=Math.max(8, r.top-pop.offsetHeight-4);
+    pop.style.left=left+"px"; pop.style.top=top+"px";
+    setTimeout(function(){ document.addEventListener("mousedown",closeCardMenuOnce,true); },0);
   }
   function renderProgress(t){ var wrap=document.createElement("div"); var total=t.subtasks.length; if(!total) return wrap;
     var done=t.subtasks.filter(function(s){return s.done;}).length; var pct=Math.round(done/total*100);
@@ -929,11 +960,9 @@ var DEFAULT_CATEGORIES = CONFIG.categories;
   function renderSubs(t){ var wrap=document.createElement("div"); wrap.className="subs";
     var total=t.subtasks.length;
     if(total){ var head=document.createElement("div"); head.className="subs-head";
-      var done=t.subtasks.filter(function(s){return s.done;}).length;
-      head.innerHTML='<span class="subs-toggle">'+(t.subsCollapsed?"▸":"▾")+'</span> Subtasks '+done+'/'+total;
-      head.onclick=function(){ t.subsCollapsed=!t.subsCollapsed; saveTasks(); render(); };
+      var done=t.subtasks.filter(function(s){return s.done;}).length; var pct=Math.round(done/total*100);
+      head.innerHTML='Subtasks '+done+'/'+total+'<span class="subprog"><span style="width:'+pct+'%"></span></span>';
       wrap.appendChild(head); }
-    if(t.subsCollapsed) return wrap;
     t.subtasks.forEach(function(st){ var row=document.createElement("div"); row.className="sub"+(st.done?" done":"");
       var cb=document.createElement("input"); cb.type="checkbox"; cb.className="cb"; cb.checked=!!st.done; cb.onchange=function(){ completeSubtask(t,st,cb.checked); render(); };
       var pf=subPrioFlag(st);
